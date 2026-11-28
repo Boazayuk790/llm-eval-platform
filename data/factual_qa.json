@@ -1,0 +1,12 @@
+[
+  {"id": 1, "question": "What is the capital of France?", "reference": "Paris"},
+  {"id": 2, "question": "What is the capital of Nigeria?", "reference": "Abuja"},
+  {"id": 3, "question": "What is the chemical symbol for gold?", "reference": "Au"},
+  {"id": 4, "question": "What is 12 multiplied by 12?", "reference": "144"},
+  {"id": 5, "question": "Who wrote Romeo and Juliet?", "reference": "William Shakespeare"},
+  {"id": 6, "question": "What is the largest planet in our solar system?", "reference": "Jupiter"},
+  {"id": 7, "question": "At what temperature in Celsius does water boil at sea level?", "reference": "100"},
+  {"id": 8, "question": "What is the chemical formula for water?", "reference": "H2O"},
+  {"id": 9, "question": "What is the smallest prime number?", "reference": "2"},
+  {"id": 10, "question": "In what year did Nigeria gain independence?", "reference": "1960"}
+]
