@@ -53,3 +53,23 @@ def test_load_dataset_rejects_bad_rows(tmp_path):
     bad.write_text(json.dumps([{"question": "no reference"}]))
     with pytest.raises(ValueError):
         load_dataset(bad)
+
+class FlakyProvider:
+    name = "flaky"
+
+    def __init__(self):
+        self.calls = 0
+
+    def complete(self, prompt):
+        self.calls += 1
+        if self.calls < 3:
+            raise RuntimeError("503 UNAVAILABLE")
+        return Completion("Paris", 0.1, 10, 5)
+
+
+def test_transient_errors_are_retried(monkeypatch):
+    monkeypatch.setattr("evalkit.runner.time.sleep", lambda s: None)
+    provider = FlakyProvider()
+    report = run_eval(provider, ROWS[:1])
+    assert provider.calls == 3
+    assert report["summary"]["errors"] == 0

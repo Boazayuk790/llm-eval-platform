@@ -41,3 +41,6 @@ def test_score_all_averages():
 def test_score_all_rejects_length_mismatch():
     with pytest.raises(ValueError):
         score_all(["a"], ["a", "b"])
+
+def test_exact_match_handles_unicode_subscripts():
+    assert exact_match("H\u2082O", "H2O") == 1.0

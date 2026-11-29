@@ -1,6 +1,7 @@
 import argparse
 import json
 import statistics
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -21,13 +22,27 @@ def load_dataset(path):
     return data
 
 
+RETRYABLE = ("503", "504", "UNAVAILABLE", "DEADLINE_EXCEEDED")
+
+
+def complete_with_retry(provider, prompt, retries=2, base_delay=10):
+    for attempt in range(retries + 1):
+        try:
+            return provider.complete(prompt)
+        except Exception as exc:
+            transient = any(code in str(exc) for code in RETRYABLE)
+            if attempt == retries or not transient:
+                raise
+            time.sleep(base_delay * (attempt + 1))
+
 def run_eval(provider, dataset, price_in_per_1m=0.0, price_out_per_1m=0.0):
     results = []
-    for row in dataset:
+    for i, row in enumerate(dataset, 1):
+        print("[%d/%d] %s" % (i, len(dataset), row["question"]), flush=True)
         error = None
         text, latency, tokens_in, tokens_out = "", 0.0, 0, 0
         try:
-            c = provider.complete(PROMPT.format(question=row["question"]))
+            c = complete_with_retry(provider, PROMPT.format(question=row["question"]))
             text, latency = c.text.strip(), c.latency_s
             tokens_in, tokens_out = c.input_tokens, c.output_tokens
         except Exception as exc:

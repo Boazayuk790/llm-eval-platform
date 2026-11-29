@@ -1,4 +1,5 @@
 import re
+import unicodedata
 import string
 from collections import Counter
 
@@ -8,7 +9,7 @@ from sklearn.metrics.pairwise import cosine_similarity as _cosine
 
 def normalize(text: str) -> str:
     """Lowercase, drop punctuation and articles, collapse spaces."""
-    text = text.lower()
+    text = unicodedata.normalize("NFKC", text).lower()
     text = "".join(ch for ch in text if ch not in string.punctuation)
     text = re.sub(r"\b(a|an|the)\b", " ", text)
     return " ".join(text.split())
